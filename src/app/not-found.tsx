@@ -1,7 +1,7 @@
-import { PageNotFound } from "@/components";
+import {PageNotFound} from "@/components";
 
 const Notfound = () => {
-    return <PageNotFound />;
+	return <PageNotFound />;
 };
 
 export default Notfound;

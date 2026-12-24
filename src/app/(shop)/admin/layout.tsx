@@ -1,19 +1,16 @@
-import { verifyAdminSession } from "@/actions"
-import { redirect } from "next/navigation"
+import {verifyAdminSession} from "@/actions";
+import {redirect} from "next/navigation";
 
+export default async function AdminLayout({
+	children,
+}: {
+	children: React.ReactNode;
+}) {
+	const isAdmin = await verifyAdminSession();
 
-export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+	if (!isAdmin.ok) {
+		redirect("/auth/login");
+	}
 
-
-    const isAdmin = await verifyAdminSession()
-
-    if (!isAdmin.ok) {
-        redirect("/auth/login")
-    }
-
-    return (
-        <div>
-            {children}
-        </div>
-    )
+	return <div>{children}</div>;
 }

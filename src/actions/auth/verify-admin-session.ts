@@ -1,6 +1,6 @@
-"use server"
+"use server";
 
-import { auth } from "@/auth.config"
+import {auth} from "@/auth.config";
 
 /**
  * Verifica que la sesión activa pertenezca a un usuario con rol `"admin"`.
@@ -27,16 +27,17 @@ import { auth } from "@/auth.config"
  *   // lógica protegida ...
  * };
  */
-export const verifyAdminSession = async (): Promise<{ ok: true } | { ok: false; message: string }> => {
+export const verifyAdminSession = async (): Promise<
+	{ok: true} | {ok: false; message: string}
+> => {
+	const session = await auth();
 
-    const session = await auth()
+	if (session?.user.role !== "admin") {
+		return {
+			ok: false,
+			message: "No tiene permiso para realizar esta acción",
+		};
+	}
 
-    if (session?.user.role !== "admin") {
-        return {
-            ok: false,
-            message: "No tiene permiso para realizar esta acción"
-        }
-    }
-
-    return { ok: true }
-}
+	return {ok: true};
+};

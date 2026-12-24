@@ -1,34 +1,26 @@
-"use server"
+"use server";
 
-import { Country } from "@/interfaces";
-import { prisma } from "@/lib/prisma";
-
-
-
+import {Country} from "@/interfaces";
+import {prisma} from "@/lib/prisma";
 
 /**
  * Server action para obtener los paises.
  */
 export const getCountries = async (): Promise<Country[]> => {
+	try {
+		const countries = await prisma.country.findMany({
+			orderBy: {
+				name: "asc",
+			},
+		});
+		console.log("countries obtenidos con éxito");
+		return countries;
+	} catch (error) {
+		console.error(error);
 
-    try {
-
-        const countries = await prisma.country.findMany({
-            orderBy: {
-                name: "asc"
-            }
-        })
-        console.log("countries obtenidos con éxito")
-        return countries
-
-    } catch (error) {
-        console.error(error)
-
-        return []
-    }
-
-}
-
+		return [];
+	}
+};
 
 // podemos usar esta forma para cachear los datos y se van a estar revalidando el tiempo que le coloquemos
 // "use server"

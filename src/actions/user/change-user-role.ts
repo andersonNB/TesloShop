@@ -1,8 +1,8 @@
-"use server"
+"use server";
 
-import { prisma } from "@/lib/prisma"
-import { revalidatePath } from "next/cache"
-import { verifyAdminSession } from "../auth/verify-admin-session"
+import {prisma} from "@/lib/prisma";
+import {revalidatePath} from "next/cache";
+import {verifyAdminSession} from "../auth/verify-admin-session";
 
 /**
  * Cambia el **rol** de un usuario existente en el sistema.
@@ -37,34 +37,33 @@ import { verifyAdminSession } from "../auth/verify-admin-session"
  *
  * console.log(`Rol actualizado: ${result.user.role}`);
  */
-export const changeUserRole = async (userId: string, role: "admin" | "user") => {
+export const changeUserRole = async (
+	userId: string,
+	role: "admin" | "user",
+) => {
+	const adminCheck = await verifyAdminSession();
+	if (!adminCheck.ok) return adminCheck;
 
-    const adminCheck = await verifyAdminSession()
-    if (!adminCheck.ok) return adminCheck
+	try {
+		const user = await prisma.user.update({
+			where: {
+				id: userId,
+			},
+			data: {
+				role,
+			},
+		});
 
-    try {
-
-        const user = await prisma.user.update({
-            where: {
-                id: userId
-            },
-            data: {
-                role
-            }
-        })
-
-        revalidatePath("/admin/users")
-        return {
-            ok: true,
-            user
-        }
-
-    } catch (error) {
-        console.error(error)
-        return {
-            ok: false,
-            message: "Error al cambiar el rol del usuario"
-        }
-    }
-
-}
+		revalidatePath("/admin/users");
+		return {
+			ok: true,
+			user,
+		};
+	} catch (error) {
+		console.error(error);
+		return {
+			ok: false,
+			message: "Error al cambiar el rol del usuario",
+		};
+	}
+};

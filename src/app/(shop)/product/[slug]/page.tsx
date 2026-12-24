@@ -1,10 +1,14 @@
-export const revalidate = 604800 // 1 week
-import { getProductBySlug } from "@/actions";
-import { ProductMobileSlideShow, ProductSlideshow, StockLabel } from "@/components";
-import { titleFont } from "@/config/font";
-import { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { AddToCart } from "./ui/AddToCart";
+export const revalidate = 604800; // 1 week
+import {getProductBySlug} from "@/actions";
+import {
+	ProductMobileSlideShow,
+	ProductSlideshow,
+	StockLabel,
+} from "@/components";
+import {titleFont} from "@/config/font";
+import {Metadata} from "next";
+import {notFound} from "next/navigation";
+import {AddToCart} from "./ui/AddToCart";
 
 interface Props {
 	params: {
@@ -12,12 +16,10 @@ interface Props {
 	};
 }
 
-export async function generateMetadata(
-	{ params }: Props,
-): Promise<Metadata> {
-	const slug = (await params).slug
+export async function generateMetadata({params}: Props): Promise<Metadata> {
+	const slug = (await params).slug;
 
-	const product = await getProductBySlug(slug)
+	const product = await getProductBySlug(slug);
 
 	return {
 		title: product?.title,
@@ -25,14 +27,14 @@ export async function generateMetadata(
 		openGraph: {
 			title: product?.title,
 			description: product?.description,
-			images: [`/products/${product?.images[1]}`]
-		}
-	}
+			images: [`/products/${product?.images[1]}`],
+		},
+	};
 }
-const ProductPage = async ({ params }: Props) => {
-	const { slug } = await params;
+const ProductPage = async ({params}: Props) => {
+	const {slug} = await params;
 	// const product = initialData.products.find((product) => product.slug === slug);
-	const product = await getProductBySlug(slug)
+	const product = await getProductBySlug(slug);
 
 	if (!product) {
 		return notFound();
@@ -43,11 +45,15 @@ const ProductPage = async ({ params }: Props) => {
 			{/* Slideshow */}
 			<div className="col-span-1 md:col-span-2">
 				{/* Mobile Slideshow */}
-				<ProductMobileSlideShow title={product.title} images={product.images.map(img => img.url)}
+				<ProductMobileSlideShow
+					title={product.title}
+					images={product.images.map((img) => img.url)}
 					className="block md:hidden"
 				/>
 				{/* Desktop Slideshow */}
-				<ProductSlideshow title={product.title} images={product.images.map(img => img.url)}
+				<ProductSlideshow
+					title={product.title}
+					images={product.images.map((img) => img.url)}
 					className="hidden md:block"
 				/>
 			</div>

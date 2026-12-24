@@ -3,9 +3,9 @@ import Link from "next/link";
 export interface SidebarItem {
 	text: string;
 	icon?: React.ReactNode;
-	href: string
-	onClick?: () => void
-	isVisible: boolean
+	href: string;
+	onClick?: () => void;
+	isVisible: boolean;
 }
 
 //DONE: como funciona el api/auth/[...nextauth]/route.ts y cuando inicio sesion por primera vez la sessión en el cliente no se actualiza debo recargar para que la tome
@@ -13,9 +13,14 @@ export interface SidebarItem {
 // y los componentes son server no hay problema pero cuando hay dos flujos de cliente y servidor se da el caso de que el provider
 // de next no se actualiza entonces hay que forzar una actualización en el punto donde se hace la redirección
 
-export const SidebarItems = ({ text, icon, href, onClick, isVisible = true }: SidebarItem) => {
+export const SidebarItems = ({
+	text,
+	icon,
+	href,
+	onClick,
+	isVisible = true,
+}: SidebarItem) => {
 	return (
-
 		isVisible && (
 			<Link
 				href={href}
@@ -26,6 +31,5 @@ export const SidebarItems = ({ text, icon, href, onClick, isVisible = true }: Si
 				<span className="ml-3 text-xl ">{text}</span>
 			</Link>
 		)
-
 	);
 };

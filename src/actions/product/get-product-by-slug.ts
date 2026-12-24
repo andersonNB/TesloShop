@@ -1,6 +1,6 @@
-"use server"
+"use server";
 
-import { prisma } from "@/lib/prisma"
+import {prisma} from "@/lib/prisma";
 
 /**
  * Obtiene un producto de la base de datos por su slug.
@@ -28,32 +28,29 @@ import { prisma } from "@/lib/prisma"
  * }
  */
 export const getProductBySlug = async (slug: string) => {
+	try {
+		const product = await prisma.product.findFirst({
+			include: {
+				images: {
+					select: {
+						url: true,
+						id: true,
+					},
+				},
+			},
+			where: {
+				slug,
+			},
+		});
 
-    try {
+		if (!product) return null;
 
-        const product = await prisma.product.findFirst({
-            include: {
-                images: {
-                    select: {
-                        url: true,
-                        id: true
-                    }
-                }
-            },
-            where: {
-                slug
-            }
-        })
-
-        if (!product) return null
-
-        return {
-            ...product,
-            images: product.images.map((image) => ({ url: image.url, id: image.id }))
-        }
-
-    } catch (error) {
-        console.error(error)
-        throw new Error("Error al obtener producto por slug")
-    }
-}
+		return {
+			...product,
+			images: product.images.map((image) => ({url: image.url, id: image.id})),
+		};
+	} catch (error) {
+		console.error(error);
+		throw new Error("Error al obtener producto por slug");
+	}
+};

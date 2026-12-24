@@ -1,30 +1,29 @@
 "use client";
 
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, FreeMode, Pagination } from "swiper/modules";
+import {Swiper, SwiperSlide} from "swiper/react";
+import {Autoplay, FreeMode, Pagination} from "swiper/modules";
 
 import "swiper/css";
 import "swiper/css/free-mode";
 import "swiper/css/pagination";
 
 import "./slideshow.css";
-import { ProductImage } from "../product-image/ProductImage";
+import {ProductImage} from "../product-image/ProductImage";
 
 interface Props {
-	images: string[]
+	images: string[];
 	title: string;
 	className?: string;
 }
 
-export const ProductMobileSlideShow = ({ images, title, className }: Props) => {
-
+export const ProductMobileSlideShow = ({images, title, className}: Props) => {
 	return (
 		<div className={className}>
 			{/* Swiper mobile */}
 			<Swiper
 				style={{
 					width: "100vw",
-					height: "500px"
+					height: "500px",
 				}}
 				pagination
 				autoplay={{

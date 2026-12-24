@@ -1,9 +1,9 @@
-import { Title } from "@/components";
-import { initialData } from "@/seed/seed";
+import {Title} from "@/components";
+import {initialData} from "@/seed/seed";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { ProductsInCart } from "./ui/ProductsInCart";
-import { OrderSummary } from "./ui/OrderSummary";
+import {redirect} from "next/navigation";
+import {ProductsInCart} from "./ui/ProductsInCart";
+import {OrderSummary} from "./ui/OrderSummary";
 
 const productsInCart = [
 	initialData.products[0],
@@ -12,8 +12,7 @@ const productsInCart = [
 ];
 
 const CardPage = () => {
-
-	if (productsInCart.length === 0) return redirect("/empty")
+	if (productsInCart.length === 0) return redirect("/empty");
 
 	return (
 		<div className="flex justify-center items-start min-h-full py-0 px-10 sm:px-0">

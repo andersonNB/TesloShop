@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+build
+public
+src/generated
+prisma/migrations
+package-lock.json
+.agent
+.agents

@@ -1,9 +1,8 @@
-"use server"
+"use server";
 
-import { Order } from "@/interfaces";
-import { prisma } from "@/lib/prisma"
-import { verifyAdminSession } from "../auth/verify-admin-session"
-
+import {Order} from "@/interfaces";
+import {prisma} from "@/lib/prisma";
+import {verifyAdminSession} from "../auth/verify-admin-session";
 
 /**
  * Recupera **todas** las órdenes de compra del sistema, ordenadas de más
@@ -37,40 +36,40 @@ import { verifyAdminSession } from "../auth/verify-admin-session"
  * });
  */
 
-interface Response { ok: boolean, orders?: Order[], message?: string }
+interface Response {
+	ok: boolean;
+	orders?: Order[];
+	message?: string;
+}
 
 export const getPaginatedOrders = async (): Promise<Response> => {
+	const adminCheck = await verifyAdminSession();
+	if (!adminCheck.ok) return adminCheck;
 
-    const adminCheck = await verifyAdminSession()
-    if (!adminCheck.ok) return adminCheck
+	try {
+		const orders = await prisma.order.findMany({
+			orderBy: {
+				createdAt: "desc",
+			},
+			include: {
+				orderAddresses: {
+					select: {
+						firstName: true,
+						lastName: true,
+					},
+				},
+			},
+		});
 
-    try {
-
-        const orders = await prisma.order.findMany({
-            orderBy: {
-                createdAt: "desc"
-            },
-            include: {
-                orderAddresses: {
-                    select: {
-                        firstName: true,
-                        lastName: true
-                    }
-                }
-            }
-        })
-
-        return {
-            ok: true,
-            orders
-        }
-
-    } catch (error) {
-        console.error(error)
-        return {
-            ok: false,
-            message: `Error al obtener las ordenes: ${error}`
-        }
-    }
-
-}
+		return {
+			ok: true,
+			orders,
+		};
+	} catch (error) {
+		console.error(error);
+		return {
+			ok: false,
+			message: `Error al obtener las ordenes: ${error}`,
+		};
+	}
+};

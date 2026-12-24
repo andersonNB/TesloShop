@@ -1,5 +1,5 @@
-"use server"
-import { prisma } from "@/lib/prisma"
+"use server";
+import {prisma} from "@/lib/prisma";
 
 /**
  * Recupera **todas** las categorías disponibles en el sistema.
@@ -28,20 +28,19 @@ import { prisma } from "@/lib/prisma"
  * });
  */
 export const getAllCategories = async () => {
-    try {
-        const categories = await prisma.category.findMany()
+	try {
+		const categories = await prisma.category.findMany();
 
-        console.log(categories)
-        return {
-            ok: true,
-            categories
-        }
-    } catch (error) {
-        console.error(error)
-        return {
-            ok: false,
-            message: `Error al obtener las categorias ${error}`
-        }
-    }
-
-}
+		console.log(categories);
+		return {
+			ok: true,
+			categories,
+		};
+	} catch (error) {
+		console.error(error);
+		return {
+			ok: false,
+			message: `Error al obtener las categorias ${error}`,
+		};
+	}
+};

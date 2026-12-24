@@ -1,11 +1,11 @@
-"use server"
+"use server";
 
-import { prisma } from "@/lib/prisma"
-import { verifyAdminSession } from "../auth/verify-admin-session";
+import {prisma} from "@/lib/prisma";
+import {verifyAdminSession} from "../auth/verify-admin-session";
 
 interface PaginationOptions {
-    page?: number;
-    take?: number;
+	page?: number;
+	take?: number;
 }
 
 /**
@@ -50,49 +50,45 @@ interface PaginationOptions {
  *   console.log(user.id, user.name, user.email);
  * });
  */
-export const getPaginatedUser = async ({ page = 1, take = 10 }: PaginationOptions = {}) => {
+export const getPaginatedUser = async ({
+	page = 1,
+	take = 10,
+}: PaginationOptions = {}) => {
+	// Sanear valores de paginación
+	if (isNaN(Number(page))) page = 1;
+	if (page < 1) page = 1;
+	if (isNaN(Number(take))) take = 10;
 
-    // Sanear valores de paginación
-    if (isNaN(Number(page))) page = 1;
-    if (page < 1) page = 1;
-    if (isNaN(Number(take))) take = 10;
+	const adminCheck = await verifyAdminSession();
+	if (!adminCheck.ok) return adminCheck;
 
-    const adminCheck = await verifyAdminSession()
-    if (!adminCheck.ok) return adminCheck
+	try {
+		const [users, totalCount] = await Promise.all([
+			prisma.user.findMany({
+				take,
+				skip: (page - 1) * take,
+				orderBy: {
+					name: "asc",
+				},
+			}),
 
-    try {
+			prisma.user.count(),
+		]);
 
-        const [users, totalCount] = await Promise.all([
+		const totalPages = Math.ceil(totalCount / take);
 
-            prisma.user.findMany({
-                take,
-                skip: (page - 1) * take,
-                orderBy: {
-                    name: "asc"
-                }
-            }),
+		return {
+			ok: true,
+			currentPage: page,
+			totalPages,
+			users,
+		};
+	} catch (error) {
+		console.error(error);
 
-            prisma.user.count()
-        ])
-
-        const totalPages = Math.ceil(totalCount / take);
-
-        return {
-            ok: true,
-            currentPage: page,
-            totalPages,
-            users,
-        }
-
-    } catch (error) {
-
-        console.error(error)
-
-        return {
-            ok: false,
-            message: `Error al obtener los usuarios: ${error}`
-        }
-
-    }
-
-}
+		return {
+			ok: false,
+			message: `Error al obtener los usuarios: ${error}`,
+		};
+	}
+};

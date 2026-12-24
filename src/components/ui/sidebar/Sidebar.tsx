@@ -1,10 +1,10 @@
 "use client";
-import { logout } from "@/actions";
-import { SidebarItem, SidebarItems } from "@/components/sidebar/SidebarItems";
-import { useUIStore } from "@/store";
+import {logout} from "@/actions";
+import {SidebarItem, SidebarItems} from "@/components/sidebar/SidebarItems";
+import {useUIStore} from "@/store";
 import clsx from "clsx";
-import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import {useSession} from "next-auth/react";
+import {useRouter} from "next/navigation";
 import {
 	IoCloseCircleOutline,
 	IoLogInOutline,
@@ -14,29 +14,26 @@ import {
 	IoSearchOutline,
 	IoShirtOutline,
 	IoTicketOutline,
-	IoAddSharp
+	IoAddSharp,
 } from "react-icons/io5";
-
-
 
 export const Sidebar = () => {
 	const isSideMenuOpen = useUIStore((state) => state.isSideMenuOpen);
 	const closeMenu = useUIStore((state) => state.closeSideMenu);
 
-	const { data: session, update, status } = useSession()
-	const router = useRouter()
-	const isAuthenticated = !!session?.user
-	const isAdmin = session?.user.role === "admin"
-	const isUser = session?.user.role === "user"
-	console.log("Sidebar: ", session, "- status: ", status)
-
+	const {data: session, update, status} = useSession();
+	const router = useRouter();
+	const isAuthenticated = !!session?.user;
+	const isAdmin = session?.user.role === "admin";
+	const isUser = session?.user.role === "user";
+	console.log("Sidebar: ", session, "- status: ", status);
 
 	const logoutAction = async () => {
-		await logout()
-		await update()
-		closeMenu()
-		router.replace("/auth/login")
-	}
+		await logout();
+		await update();
+		closeMenu();
+		router.replace("/auth/login");
+	};
 
 	const menuItemsSidebar: SidebarItem[] = [
 		{
@@ -44,34 +41,34 @@ export const Sidebar = () => {
 			icon: <IoPersonOutline size={30} />,
 			href: "/profile",
 			onClick: () => {
-				closeMenu()
+				closeMenu();
 			},
-			isVisible: isAuthenticated && isUser
+			isVisible: isAuthenticated && isUser,
 		},
 		{
 			text: "Ordenes",
 			icon: <IoTicketOutline size={30} />,
 			href: "/orders",
 			onClick: () => {
-				closeMenu()
+				closeMenu();
 			},
-			isVisible: isAuthenticated && isUser
+			isVisible: isAuthenticated && isUser,
 		},
 		{
 			text: "Ingresar",
 			icon: <IoLogInOutline size={30} />,
 			href: "/auth/login",
 			onClick: () => {
-				closeMenu()
+				closeMenu();
 			},
-			isVisible: !isAuthenticated
+			isVisible: !isAuthenticated,
 		},
 		{
 			text: "Salir",
 			icon: <IoLogOutOutline size={30} />,
 			href: "",
 			onClick: logoutAction,
-			isVisible: isAuthenticated
+			isVisible: isAuthenticated,
 		},
 	];
 
@@ -81,31 +78,30 @@ export const Sidebar = () => {
 			icon: <IoShirtOutline size={30} />,
 			href: "/admin/products",
 			onClick: () => closeMenu(),
-			isVisible: isAuthenticated && isAdmin
+			isVisible: isAuthenticated && isAdmin,
 		},
 		{
 			text: "Ordenes",
 			icon: <IoTicketOutline size={30} />,
 			href: "/orders",
 			onClick: () => closeMenu(),
-			isVisible: isAuthenticated && isAdmin
+			isVisible: isAuthenticated && isAdmin,
 		},
 		{
 			text: "Todas las ordenes",
 			icon: <IoAddSharp size={30} />,
 			href: "/admin/orders",
 			onClick: () => closeMenu(),
-			isVisible: isAuthenticated && isAdmin
+			isVisible: isAuthenticated && isAdmin,
 		},
 		{
 			text: "Usuarios",
 			icon: <IoPeopleOutline size={30} />,
 			href: "/admin/users",
 			onClick: () => closeMenu(),
-			isVisible: isAuthenticated && isAdmin
+			isVisible: isAuthenticated && isAdmin,
 		},
 	];
-
 
 	return (
 		<div>
@@ -124,7 +120,7 @@ export const Sidebar = () => {
 					"fixed p-5 right-0 top-0 w-[500px] h-screen bg-white z-20 shadow-2xl transform transition-all duration-300  scroll-auto",
 					{
 						"translate-x-full": !isSideMenuOpen,
-					}
+					},
 				)}
 			>
 				<div className=" max-h-[97%] overflow-hidden overflow-y-auto ">

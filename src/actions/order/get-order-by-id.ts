@@ -1,6 +1,6 @@
-"use server"
-import { auth } from "@/auth.config"
-import { prisma } from "@/lib/prisma"
+"use server";
+import {auth} from "@/auth.config";
+import {prisma} from "@/lib/prisma";
 
 /**
  * Obtiene una orden por su ID desde la base de datos.
@@ -24,84 +24,75 @@ import { prisma } from "@/lib/prisma"
  * console.log(result.order);
  */
 export const getOrderById = async (id: string) => {
+	const session = await auth();
 
+	if (!session?.user) {
+		return {
+			ok: false,
+			message: "Debe estar autenticado para ver la orden",
+			redirect: "/auth/login",
+		};
+	}
 
-    const session = await auth()
+	try {
+		const order = await prisma.order.findUnique({
+			where: {
+				id,
+			},
+		});
 
-    if (!session?.user) {
-        return {
-            ok: false,
-            message: "Debe estar autenticado para ver la orden",
-            redirect: "/auth/login"
-        }
-    }
+		//La direccion
+		const address = await prisma.orderAddress.findUnique({
+			where: {
+				orderId: id,
+			},
+		});
 
+		//Los productos que se compraron
+		const items = await prisma.orderItem.findMany({
+			where: {
+				orderId: id,
+			},
+			include: {
+				product: {
+					select: {
+						title: true,
+						slug: true,
+						images: {
+							select: {url: true},
+							take: 1,
+						},
+					},
+				},
+			},
+		});
 
-    try {
+		if (!order) {
+			return {
+				ok: false,
+				message: "Orden no encontrada",
+			};
+		}
 
-        const order = await prisma.order.findUnique({
-            where: {
-                id
-            }
-        })
+		if (order.userId !== session.user.id) {
+			return {
+				ok: false,
+				message: "No tienes permiso para ver esta orden",
+			};
+		}
 
+		return {
+			ok: true,
+			order,
+			address,
+			items,
+		};
+	} catch (error) {
+		console.error(error);
 
-        //La direccion
-        const address = await prisma.orderAddress.findUnique({
-            where: {
-                orderId: id
-            }
-        })
-
-        //Los productos que se compraron
-        const items = await prisma.orderItem.findMany({
-            where: {
-                orderId: id
-            },
-            include: {
-                product: {
-                    select: {
-                        title: true,
-                        slug: true,
-                        images: {
-                            select: { url: true },
-                            take: 1
-                        }
-                    }
-                }
-            }
-        })
-
-
-
-
-        if (!order) {
-            return {
-                ok: false,
-                message: "Orden no encontrada"
-            }
-        }
-
-        if (order.userId !== session.user.id) {
-            return {
-                ok: false,
-                message: "No tienes permiso para ver esta orden"
-            }
-        }
-
-        return {
-            ok: true,
-            order,
-            address,
-            items
-        }
-    } catch (error) {
-        console.error(error)
-
-        return {
-            ok: false,
-            message: `Error al obtener la orden: ${error}`
-        }
-    }
-
-}
+		return {
+			ok: false,
+			message: `Error al obtener la orden: ${error}`,
+		};
+	}
+};

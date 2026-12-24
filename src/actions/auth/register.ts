@@ -1,9 +1,8 @@
-"use server"
+"use server";
 
-import { prisma } from "@/lib/prisma"
-import { registerSchema } from "@/schema/createUser"
-import bcrypt from "bcryptjs"
-
+import {prisma} from "@/lib/prisma";
+import {registerSchema} from "@/schema/createUser";
+import bcrypt from "bcryptjs";
 
 /**
  * Server action que registra un nuevo usuario en la base de datos.
@@ -27,48 +26,45 @@ import bcrypt from "bcryptjs"
  *   console.error(result.message);
  * }
  */
-export const registerUser = async (name: string, email: string, password: string) => {
+export const registerUser = async (
+	name: string,
+	email: string,
+	password: string,
+) => {
+	const parsed = registerSchema.safeParse({name, email, password});
 
+	if (!parsed.success) {
+		return {
+			ok: false,
+			message: parsed.error.issues[0].message,
+		};
+	}
 
-    const parsed = registerSchema.safeParse({ name, email, password })
+	try {
+		const user = await prisma.user.create({
+			data: {
+				name,
+				email: email.toLowerCase(),
+				password: bcrypt.hashSync(password, 10),
+			},
+			select: {
+				id: true,
+				name: true,
+				email: true,
+			},
+		});
 
-    if (!parsed.success) {
-        return {
-            ok: false,
-            message: parsed.error.issues[0].message
-        }
-    }
+		return {
+			ok: true,
+			user,
+			message: "Usuario creado correctamente",
+		};
+	} catch (error) {
+		console.error("Error al registrar usuario: ", {error});
 
-    try {
-
-        const user = await prisma.user.create({
-            data: {
-                name,
-                email: email.toLowerCase(),
-                password: bcrypt.hashSync(password, 10)
-            },
-            select: {
-                id: true,
-                name: true,
-                email: true
-            }
-        })
-
-
-        return {
-            ok: true,
-            user,
-            message: "Usuario creado correctamente"
-        }
-
-    } catch (error) {
-        console.error("Error al registrar usuario: ", { error })
-
-        return {
-            ok: false,
-            message: "No se pudo crear el usuario"
-        }
-
-    }
-
-}
+		return {
+			ok: false,
+			message: "No se pudo crear el usuario",
+		};
+	}
+};

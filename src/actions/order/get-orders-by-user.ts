@@ -1,8 +1,7 @@
-"use server"
+"use server";
 
-import { auth } from "@/auth.config"
-import { prisma } from "@/lib/prisma"
-
+import {auth} from "@/auth.config";
+import {prisma} from "@/lib/prisma";
 
 /**
  * Obtiene todas las órdenes de compra del usuario autenticado.
@@ -20,43 +19,39 @@ import { prisma } from "@/lib/prisma"
  * orders.forEach(order => console.log(order.total, order.orderAddresses?.firstName));
  */
 export const getOrdersByUser = async () => {
+	const session = await auth();
 
-    const session = await auth()
+	if (!session?.user) {
+		return {
+			ok: false,
+			message: "Debe estar autenticado para ver la orden",
+		};
+	}
 
-    if (!session?.user) {
-        return {
-            ok: false,
-            message: "Debe estar autenticado para ver la orden"
-        }
-    }
+	try {
+		const orders = await prisma.order.findMany({
+			where: {
+				userId: session.user.id,
+			},
+			include: {
+				orderAddresses: {
+					select: {
+						firstName: true,
+						lastName: true,
+					},
+				},
+			},
+		});
 
-    try {
-
-        const orders = await prisma.order.findMany({
-            where: {
-                userId: session.user.id
-            },
-            include: {
-                orderAddresses: {
-                    select: {
-                        firstName: true,
-                        lastName: true
-                    }
-                }
-            }
-        })
-
-        return {
-            ok: true,
-            orders
-        }
-
-    } catch (error) {
-        console.error(error)
-        return {
-            ok: false,
-            message: `Error al obtener las ordenes: ${error}`
-        }
-    }
-
-}
+		return {
+			ok: true,
+			orders,
+		};
+	} catch (error) {
+		console.error(error);
+		return {
+			ok: false,
+			message: `Error al obtener las ordenes: ${error}`,
+		};
+	}
+};

@@ -1,4 +1,4 @@
-import { titleFont } from "@/config/font";
+import {titleFont} from "@/config/font";
 
 interface Props {
 	title: string;
@@ -6,7 +6,7 @@ interface Props {
 	className?: string;
 }
 
-export const Title = ({ title, subtitle, className }: Props) => {
+export const Title = ({title, subtitle, className}: Props) => {
 	return (
 		<div className={`mt-3 ${className} `}>
 			<h1

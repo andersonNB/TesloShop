@@ -1,5 +1,5 @@
-"use server"
-import { prisma } from "@/lib/prisma"
+"use server";
+import {prisma} from "@/lib/prisma";
 
 /**
  * Obtiene el stock disponible de un producto a partir de su slug.
@@ -12,25 +12,23 @@ import { prisma } from "@/lib/prisma"
  * console.log(stock); // 12
  */
 export const getStockBySlug = async (slug: string) => {
-    try {
+	try {
+		const product = await prisma.product.findUnique({
+			where: {
+				slug,
+			},
+			select: {
+				inStock: true,
+			},
+		});
 
-        const product = await prisma.product.findUnique({
-            where: {
-                slug
-            },
-            select: {
-                inStock: true
-            }
-        })
+		if (!product) {
+			throw new Error("No se encontro el producto");
+		}
 
-        if (!product) {
-            throw new Error("No se encontro el producto")
-        }
-
-        return product.inStock
-
-    } catch (error) {
-        console.error(error)
-        throw new Error("Error al obtener el stock por slug.")
-    }
-}
+		return product.inStock;
+	} catch (error) {
+		console.error(error);
+		throw new Error("Error al obtener el stock por slug.");
+	}
+};

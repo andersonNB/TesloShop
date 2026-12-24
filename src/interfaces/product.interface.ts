@@ -1,5 +1,5 @@
 export interface Product {
-	id: string
+	id: string;
 	description: string;
 	images: Images;
 	inStock: number;
@@ -12,19 +12,23 @@ export interface Product {
 	gender: "men" | "women" | "kid" | "unisex";
 }
 
-export type Images = Partial<string[] | { url: string; id: number; }[]>
+export type Images = Partial<string[] | {url: string; id: number}[]>;
 
 export interface CartProduct {
-	id: string
-	title: string
-	slug: string
-	price: number
-	quantity: number
-	size: ValidSizes
-	image: string
+	id: string;
+	title: string;
+	slug: string;
+	price: number;
+	quantity: number;
+	size: ValidSizes;
+	image: string;
 }
 
-export interface SummaryInformation { subTotal: number, tax: number, total: number }
+export interface SummaryInformation {
+	subTotal: number;
+	tax: number;
+	total: number;
+}
 
 export type ValidSizes = "XS" | "S" | "M" | "L" | "XL" | "XXL" | "XXXL";
 export type ValidTypes = "shirts" | "pants" | "hoodies" | "hats";

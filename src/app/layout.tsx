@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import type {Metadata} from "next";
 import "./globals.css";
-import { geistMono, geistSans } from "@/config/font";
-import { Providers } from "@/components";
+import {geistMono, geistSans} from "@/config/font";
+import {Providers} from "@/components";
 
 export const metadata: Metadata = {
 	title: {
@@ -21,9 +21,7 @@ export default function RootLayout({
 			<body
 				className={`${geistSans.variable} ${geistMono.variable} antialiased  min-h-screen`}
 			>
-				<Providers>
-					{children}
-				</Providers>
+				<Providers>{children}</Providers>
 			</body>
 		</html>
 	);

@@ -1,16 +1,13 @@
 "use client";
-import { IoAddCircleOutline, IoRemoveCircleOutline } from "react-icons/io5";
+import {IoAddCircleOutline, IoRemoveCircleOutline} from "react-icons/io5";
 
 interface Props {
 	quantity: number;
-	onQuantityChanged: (value: number) => void
+	onQuantityChanged: (value: number) => void;
 }
 
-export const QuantitySelector = ({ quantity, onQuantityChanged }: Props) => {
-
-
+export const QuantitySelector = ({quantity, onQuantityChanged}: Props) => {
 	const onQuantityClicked = (value: number) => {
-
 		if (quantity + value < 1) return;
 		return onQuantityChanged(quantity + value);
 	};

@@ -1,9 +1,8 @@
-'use server'
+"use server";
 
-import { Address } from "@/interfaces"
-import { prisma } from "@/lib/prisma"
-import { addressFormSchema } from "@/schema/addressForm"
-
+import {Address} from "@/interfaces";
+import {prisma} from "@/lib/prisma";
+import {addressFormSchema} from "@/schema/addressForm";
 
 /**
  * Server action que guarda o actualiza la dirección de envío de un usuario.
@@ -27,34 +26,32 @@ import { addressFormSchema } from "@/schema/addressForm"
  * }
  */
 export const setUserAddress = async (address: Address, userId: string) => {
+	const parsed = addressFormSchema.safeParse(address);
 
-    const parsed = addressFormSchema.safeParse(address)
+	if (!parsed.success) {
+		return {
+			ok: false,
+			message: parsed.error.issues[0].message,
+		};
+	}
 
-    if (!parsed.success) {
-        return {
-            ok: false,
-            message: parsed.error.issues[0].message
-        }
-    }
+	try {
+		const newAddress = await createOrReplaceAddress(address, userId);
 
-    try {
+		return {
+			ok: true,
+			address: newAddress?.address,
+			message: "Dirección guardada correctamente",
+		};
+	} catch (error) {
+		console.error(error);
 
-        const newAddress = await createOrReplaceAddress(address, userId)
-
-        return {
-            ok: true,
-            address: newAddress?.address,
-            message: "Dirección guardada correctamente"
-        }
-    } catch (error) {
-        console.error(error)
-
-        return {
-            ok: false,
-            message: "No se pudo guardar la dirección"
-        }
-    }
-}
+		return {
+			ok: false,
+			message: "No se pudo guardar la dirección",
+		};
+	}
+};
 
 /**
  * Función auxiliar que implementa la lógica de "upsert" para la dirección.
@@ -85,62 +82,57 @@ export const setUserAddress = async (address: Address, userId: string) => {
  * ```
  */
 const createOrReplaceAddress = async (address: Address, userId: string) => {
+	try {
+		const storeAddress = await prisma.userAddress.findUnique({
+			where: {
+				userId,
+			},
+		});
 
-    try {
+		/** Objeto mapeado del formulario (Address) al modelo de Prisma (UserAddress).
+		 *  Nota: address.country (string del select) se mapea a countryId (FK en la DB). */
+		const addressToSave = {
+			userId,
+			address: address.address,
+			address2: address.address2,
+			countryId: address.country,
+			firstName: address.firstName,
+			lastName: address.lastName,
+			phone: address.phone,
+			postalCode: address.postalCode,
+			city: address.city,
+		};
 
-        const storeAddress = await prisma.userAddress.findUnique({
-            where: {
-                userId
-            }
-        });
+		// Si no existe una dirección previa → crear una nueva
+		if (!storeAddress) {
+			const newAddress = await prisma.userAddress.create({
+				data: addressToSave,
+			});
 
-        /** Objeto mapeado del formulario (Address) al modelo de Prisma (UserAddress).
-         *  Nota: address.country (string del select) se mapea a countryId (FK en la DB). */
-        const addressToSave = {
-            userId,
-            address: address.address,
-            address2: address.address2,
-            countryId: address.country,
-            firstName: address.firstName,
-            lastName: address.lastName,
-            phone: address.phone,
-            postalCode: address.postalCode,
-            city: address.city
-        }
+			return {
+				ok: true,
+				address: newAddress,
+			};
+		}
 
-        // Si no existe una dirección previa → crear una nueva
-        if (!storeAddress) {
-            const newAddress = await prisma.userAddress.create({
-                data: addressToSave
-            });
+		// Si ya existe una dirección → actualizar con los nuevos datos
+		const updatedAddress = await prisma.userAddress.update({
+			where: {
+				userId,
+			},
+			data: addressToSave,
+		});
 
+		return {
+			ok: true,
+			address: updatedAddress,
+		};
+	} catch (error) {
+		console.error(error);
 
-            return {
-                ok: true,
-                address: newAddress
-            }
-        }
-
-        // Si ya existe una dirección → actualizar con los nuevos datos
-        const updatedAddress = await prisma.userAddress.update({
-            where: {
-                userId
-            },
-            data: addressToSave
-        })
-
-        return {
-            ok: true,
-            address: updatedAddress
-        }
-
-    } catch (error) {
-        console.error(error)
-
-        return {
-            ok: false,
-            message: "No se pudo guardar la dirección"
-        }
-    }
-
-}
+		return {
+			ok: false,
+			message: "No se pudo guardar la dirección",
+		};
+	}
+};
