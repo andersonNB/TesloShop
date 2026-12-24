@@ -11,7 +11,7 @@ export default async function AddressPage() {
 	const [countries, session] = await Promise.all([getCountries(), auth()]);
 
 	if (!session?.user) {
-		return redirect("/auth/login?from=/checkout/address");
+		return redirect("/auth/login?returnTo=/checkout/address");
 	}
 
 	const userAddress = await getUserAddress(session.user.id);

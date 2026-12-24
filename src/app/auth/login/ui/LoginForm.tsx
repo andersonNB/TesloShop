@@ -4,7 +4,7 @@ import clsx from "clsx";
 import {useSession} from "next-auth/react";
 import Link from "next/link";
 import {useRouter, useSearchParams} from "next/navigation";
-import {useActionState, useEffect} from "react";
+import {useActionState, useEffect, useRef} from "react";
 import {useFormStatus} from "react-dom";
 import {IoInformationOutline} from "react-icons/io5";
 
@@ -14,16 +14,20 @@ export const LoginForm = () => {
 	const {update} = useSession();
 	const searchParams = useSearchParams();
 	const returnTo = searchParams.get("returnTo") || "/";
+	const hasRedirected = useRef(false);
 
 	console.log("state: ", state, " returnTo: ", returnTo);
 
 	useEffect(() => {
-		if (state?.ok) {
-			//Este update sirve para actualizar la sesión de mi provider del lado del cliente ya que aunque el server tiene la info
-			//no se actualiza automaticamente en el cliente
-			update();
-			router.replace(returnTo);
-		}
+		if (!state?.ok || hasRedirected.current) return;
+
+		//Este update sirve para actualizar la sesión de mi provider del lado del cliente ya que aunque el server tiene la info
+		//no se actualiza automaticamente en el cliente
+
+		//update() cambia de referencia en cada llamada; sin esta guarda de referencia, el useEffect se ejecuta infinitamente
+		hasRedirected.current = true;
+		update();
+		router.replace(returnTo);
 	}, [returnTo, router, state, update]);
 
 	return (
