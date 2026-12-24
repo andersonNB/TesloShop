@@ -13,6 +13,11 @@ interface State {
 
 }
 
+// La versión 0 guardaba en 'image' el objeto {url, id} en lugar de la url
+type PersistedCartV0 = {
+    cart?: (Omit<CartProduct, "image"> & { image?: string | { url?: string } | null })[]
+}
+
 export const useCartStore = create<State>()(
 
     persist(
@@ -107,6 +112,17 @@ export const useCartStore = create<State>()(
         })
         , {
             name: "shopping-cart",
+            version: 1,
+            migrate: (persistedState) => {
+                const { cart = [] } = (persistedState ?? {}) as PersistedCartV0
+
+                return {
+                    cart: cart.map((item) => ({
+                        ...item,
+                        image: (typeof item.image === "string" ? item.image : item.image?.url) ?? ""
+                    }))
+                } as State
+            },
             storage: createJSONStorage(() => localStorage) // es una opción que permite elegir donde se guardará la información
         }
     )
